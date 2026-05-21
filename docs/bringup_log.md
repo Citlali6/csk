@@ -4,8 +4,11 @@
 
 - Date: 2026-05-21
 - Baseline: AC620 OV5640 SDRAM VGA 800x600 30FPS
-- Compile result: PENDING (baseline compile in vendor_baseline/ not yet run)
-- Board result: PENDING
+- Compile result: PASS — Quartus Full Compilation successful, 0 errors, 191 warnings
+- SOF file: `vendor_baseline/.../prj/output_files/OV5640_SDRAM.sof`
+- Resource: 1,361 LE (13%), 24,576 mem bits (6%), 1 PLL
+- Timing: No failing clock paths
+- Board result: PENDING (requires physical AC620V2 + OV5640 + VGA display)
 - Notes: RAR extraction completed via Windows Shell COM (360zip). 407 files extracted.
 
 ## Task 0: Environment Check
