@@ -69,24 +69,28 @@ module overlay_renderer (
         is_char_edge(char6_x0, char6_x1, char_y0, char_y1)
     );
 
-    // Text rendering area: top-left (column 10, row 10), 8-pixel wide ASCII chars
-    wire [10:0] text_base_x = 11'd10;
-    wire [10:0] text_base_y = 11'd10;
-    wire [2:0]  char_idx = (pix_x >= text_base_x) ? ((pix_x - text_base_x) >> 3) : 3'd0;
-    wire [2:0]  font_col = pix_x[2:0];
-    wire [3:0]  font_row = (pix_y >= text_base_y && pix_y < text_base_y + 11'd16) ?
-                           (pix_y[3:0] - text_base_y[3:0]) : 4'd0;
-    wire        in_text_ascii = (pix_y >= text_base_y) && (pix_y < text_base_y + 11'd16) &&
-                                (pix_x >= text_base_x + 11'd16) && // skip first 16px (渝)
-                                (pix_x < text_base_x + 11'd72);     // 7 chars * 8px
+    // Text rendering: 渝(16px) + 6 ASCII chars(8px each) = 64px total
+    wire [10:0] text_y0    = 11'd10;
+    wire [10:0] text_x0    = 11'd10;         // start of 渝
+    wire [10:0] ascii_x0   = text_x0 + 11'd16; // ASCII starts after 16px 渝
+    wire [10:0] text_x1    = ascii_x0 + 11'd48; // 6 chars * 8px
 
-    // Province character "渝" area: 16x16 at (text_base_x, text_base_y)
-    wire        in_text_yu = (pix_y >= text_base_y) && (pix_y < text_base_y + 11'd16) &&
-                             (pix_x >= text_base_x) && (pix_x < text_base_x + 11'd16);
-    wire [3:0]  yu_col = pix_x[3:0] - text_base_x[3:0];
-    wire [3:0]  yu_row = pix_y[3:0] - text_base_y[3:0];
+    // ASCII: char_idx 0..5 for 6 chars, starting at ascii_x0
+    wire [2:0]  char_idx   = (pix_x >= ascii_x0 && pix_x < text_x1) ?
+                             ((pix_x - ascii_x0) >> 3) : 3'd0;
+    wire [2:0]  font_col   = (pix_x - ascii_x0) & 3'd7;
+    wire [3:0]  font_row   = (pix_y >= text_y0 && pix_y < text_y0 + 11'd16) ?
+                             (pix_y[3:0] - text_y0[3:0]) : 4'd0;
+    wire        in_text_ascii = (pix_y >= text_y0) && (pix_y < text_y0 + 11'd16) &&
+                                (pix_x >= ascii_x0) && (pix_x < text_x1);
 
-    // Select which ASCII character to display
+    // Province "渝": 16x16 at (text_x0, text_y0)
+    wire        in_text_yu   = (pix_y >= text_y0) && (pix_y < text_y0 + 11'd16) &&
+                               (pix_x >= text_x0) && (pix_x < ascii_x0);
+    wire [3:0]  yu_col = pix_x[3:0] - text_x0[3:0];
+    wire [3:0]  yu_row = pix_y[3:0] - text_y0[3:0];
+
+    // 6 ASCII chars after 渝: char_idx 0→stable_ascii6[47:40] .. 5→[7:0]
     reg [7:0] disp_char;
     always @(*) begin
         case (char_idx)
@@ -96,7 +100,6 @@ module overlay_renderer (
             3'd3: disp_char = stable_ascii6[23:16];
             3'd4: disp_char = stable_ascii6[15:8];
             3'd5: disp_char = stable_ascii6[7:0];
-            3'd6: disp_char = 8'h3f;
             default: disp_char = 8'h3f;
         endcase
     end
