@@ -41,11 +41,24 @@ module ac620_csk (
     debug_mode_ctrl u_debug_mode_ctrl (
         .clk(clk),
         .rst_n(reset_n),
-        .key_next_n(1'b1),  // No key assigned until debug display task
+        .key_next_n(1'b1),  // No key assigned until board testing
         .debug_mode(debug_mode)
     );
 
-    // Instantiate vendor baseline top with all ports passed through
+    // VGA source signals from baseline
+    wire [7:0] vga_src_r;
+    wire [7:0] vga_src_g;
+    wire [7:0] vga_src_b;
+
+    // ISP/LPR signals — not yet connected (Task 7+)
+    wire [7:0]  gray_dbg = 8'd0;
+    wire        edge_dbg = 1'b0;
+    wire        binary_dbg = 1'b0;
+    wire        candidate_dbg = 1'b0;
+    wire [7:0]  overlay_r_dbg = vga_src_r;
+    wire [7:0]  overlay_g_dbg = vga_src_g;
+    wire [7:0]  overlay_b_dbg = vga_src_b;
+
     OV5640_SDRAM u_baseline (
         .clk        (clk),
         .reset_n    (reset_n),
@@ -71,12 +84,36 @@ module ac620_csk (
         .sdram_addr (sdram_addr),
         .sdram_dq   (sdram_dq),
 
+        // VGA timing: pass through
         .VGA_DCLK   (VGA_DCLK),
         .VGA_HS     (VGA_HS),
         .VGA_VS     (VGA_VS),
         .VGA_BLANK  (VGA_BLANK),
-        .VGA_RED    (VGA_RED),
-        .VGA_GREEN  (VGA_GREEN),
-        .VGA_BLUE   (VGA_BLUE)
+
+        // VGA RGB: route through debug mux
+        .VGA_RED    (vga_src_r),
+        .VGA_GREEN  (vga_src_g),
+        .VGA_BLUE   (vga_src_b)
+    );
+
+    debug_video_mux u_mux (
+        .debug_mode (debug_mode),
+
+        .vga_r_in   (vga_src_r),
+        .vga_g_in   (vga_src_g),
+        .vga_b_in   (vga_src_b),
+
+        .gray       (gray_dbg),
+        .edge_det   (edge_dbg),
+        .binary     (binary_dbg),
+        .candidate  (candidate_dbg),
+
+        .overlay_r  (overlay_r_dbg),
+        .overlay_g  (overlay_g_dbg),
+        .overlay_b  (overlay_b_dbg),
+
+        .vga_r_out  (VGA_RED),
+        .vga_g_out  (VGA_GREEN),
+        .vga_b_out  (VGA_BLUE)
     );
 endmodule
