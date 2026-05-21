@@ -61,6 +61,7 @@ set_global_assignment -name CYCLONEII_RESERVE_NCEO_AFTER_CONFIGURATION "USE AS R
 # Clock and Reset
 set_location_assignment PIN_E1 -to clk
 set_location_assignment PIN_E16 -to reset_n
+set_location_assignment PIN_E15 -to key_next_n
 
 # CMOS / OV5640 DVP
 set_location_assignment PIN_M2 -to cmos_pclk
@@ -156,6 +157,7 @@ set_location_assignment PIN_F16 -to VGA_VS
 # ============================================================================
 set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to clk
 set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to reset_n
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to key_next_n
 set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to cmos_pclk
 set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to cmos_href
 set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to cmos_vsync
@@ -249,10 +251,10 @@ set_global_assignment -name VERILOG_FILE rtl/common/video_defs.vh
 set_global_assignment -name VERILOG_FILE rtl/overlay/font_rom_cn_yu.v
 set_global_assignment -name VERILOG_FILE rtl/overlay/font_rom_ascii.v
 set_global_assignment -name VERILOG_FILE rtl/overlay/overlay_renderer.v
-set_global_assignment -name VERILOG_FILE rtl/lpr/template_rom.v
-set_global_assignment -name VERILOG_FILE rtl/lpr/template_matcher.v
-set_global_assignment -name VERILOG_FILE rtl/lpr/result_stabilizer.v
-set_global_assignment -name VERILOG_FILE rtl/lpr/char_normalizer.v
+#set_global_assignment -name VERILOG_FILE rtl/lpr/template_rom.v
+#set_global_assignment -name VERILOG_FILE rtl/lpr/template_matcher.v
+#set_global_assignment -name VERILOG_FILE rtl/lpr/result_stabilizer.v
+#set_global_assignment -name VERILOG_FILE rtl/lpr/char_normalizer.v
 set_global_assignment -name VERILOG_FILE rtl/lpr/char_segmenter.v
 set_global_assignment -name VERILOG_FILE rtl/lpr/roi_binarizer.v
 set_global_assignment -name VERILOG_FILE rtl/lpr/roi_tracker.v
@@ -263,6 +265,8 @@ set_global_assignment -name VERILOG_FILE rtl/isp/sobel_edge.v
 set_global_assignment -name VERILOG_FILE rtl/isp/rgb565_to_gray.v
 set_global_assignment -name VERILOG_FILE rtl/video/debug_video_mux.v
 set_global_assignment -name VERILOG_FILE rtl/debug/debug_mode_ctrl.v
+#set_global_assignment -name VERILOG_FILE rtl/lpr/ocr_controller.v
+set_global_assignment -name VERILOG_FILE rtl/top/pixel_counter.v
 set_global_assignment -name VERILOG_FILE rtl/top/ac620_csk.v
 
 # Vendor baseline: OV5640 / SCCB
@@ -286,7 +290,7 @@ set_global_assignment -name VERILOG_FILE vendor_baseline/AC620_OV5640V2_SDRAM_VG
 
 # Vendor baseline: IP and constraints
 set_global_assignment -name QIP_FILE vendor_baseline/AC620_OV5640V2_SDRAM_VGA800x600_30FPS/AC620_OV5640V2_SDRAM_VGA800x600_30FPS/prj/pll.qip
-set_global_assignment -name SDC_FILE vendor_baseline/AC620_OV5640V2_SDRAM_VGA800x600_30FPS/AC620_OV5640V2_SDRAM_VGA800x600_30FPS/prj/OV5640_SDRAM.sdc
+set_global_assignment -name SDC_FILE ac620_csk.sdc
 set_instance_assignment -name PARTITION_HIERARCHY root_partition -to | -section_id Top
 set_global_assignment -name PARTITION_NETLIST_TYPE SOURCE -section_id Top
 set_global_assignment -name PARTITION_FITTER_PRESERVATION_LEVEL PLACEMENT_AND_ROUTING -section_id Top

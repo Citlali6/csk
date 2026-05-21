@@ -15,8 +15,8 @@ module line_buffer_3x3 #(
     output reg  [COORD_W-1:0] win_x,
     output reg  [COORD_W-1:0] win_y
 );
-    reg [7:0] line_buf0 [0:IMG_W-1];
-    reg [7:0] line_buf1 [0:IMG_W-1];
+    (* ramstyle = "M9K" *) reg [7:0] line_buf0 [0:IMG_W-1];
+    (* ramstyle = "M9K" *) reg [7:0] line_buf1 [0:IMG_W-1];
     reg [7:0] tap0, tap1, tap2;
 
     always @(posedge clk or negedge rst_n) begin

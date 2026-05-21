@@ -33,7 +33,11 @@ module OV5640_SDRAM(
 	VGA_GREEN,
 	VGA_BLUE,
 		VGA_X,
-		VGA_Y
+		VGA_Y,
+		DVP_VSYNC,
+		DVP_HREF,
+		DVP_CLKEN,
+		DVP_DATA
 );
 
 	input		clk;
@@ -72,6 +76,10 @@ module OV5640_SDRAM(
 	output	[7:0]	VGA_BLUE;
 output	[10:0]	VGA_X;
 	output	[10:0]	VGA_Y;
+	output			DVP_VSYNC;
+	output			DVP_HREF;
+	output			DVP_CLKEN;
+	output	[15:0]	DVP_DATA;
 	
 	assign cmos_pwdn = 1'b0;
 	assign cmos_rst_n = 1'b1;
@@ -227,4 +235,8 @@ wire [10:0] VGA_Cur_X;
 	
 assign VGA_X = VGA_Cur_X;
 	assign VGA_Y = VGA_Cur_Y;
+	assign DVP_VSYNC = cmos_frame_vsync;
+	assign DVP_HREF  = cmos_frame_href;
+	assign DVP_CLKEN = cmos_frame_clken;
+	assign DVP_DATA  = cmos_frame_data;
 endmodule
