@@ -52,10 +52,11 @@ module roi_tracker (
                 end else begin
                     if (center_match) begin
                         miss_cnt <= 0;
-                        roi_x0 <= plate_x0;
-                        roi_y0 <= plate_y0;
-                        roi_x1 <= plate_x1;
-                        roi_y1 <= plate_y1;
+                        // EMA smoothing: roi_next = (roi_prev*3 + plate_current)/4
+                        roi_x0 <= (roi_x0 + roi_x0 + roi_x0 + plate_x0) >> 2;
+                        roi_y0 <= (roi_y0 + roi_y0 + roi_y0 + plate_y0) >> 2;
+                        roi_x1 <= (roi_x1 + roi_x1 + roi_x1 + plate_x1) >> 2;
+                        roi_y1 <= (roi_y1 + roi_y1 + roi_y1 + plate_y1) >> 2;
                     end else begin
                         miss_cnt <= miss_cnt + 1;
                         if (miss_cnt == 4) begin

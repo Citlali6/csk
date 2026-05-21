@@ -31,7 +31,9 @@ module OV5640_SDRAM(
 	VGA_BLANK,
 	VGA_RED,
 	VGA_GREEN,
-	VGA_BLUE
+	VGA_BLUE,
+		VGA_X,
+		VGA_Y
 );
 
 	input		clk;
@@ -68,6 +70,8 @@ module OV5640_SDRAM(
 	output	[7:0]	VGA_RED;
 	output	[7:0]	VGA_GREEN;
 	output	[7:0]	VGA_BLUE;
+output	[10:0]	VGA_X;
+	output	[10:0]	VGA_Y;
 	
 	assign cmos_pwdn = 1'b0;
 	assign cmos_rst_n = 1'b1;
@@ -79,6 +83,8 @@ module OV5640_SDRAM(
 	wire [15:0]VGA_Read_Data;
 	
 	wire clk_cmos;
+wire [10:0] VGA_Cur_X;
+	wire [10:0] VGA_Cur_Y;
 
 	//cmos video image capture
 	wire			cmos_frame_vsync;	//cmos frame data vsync valid signal
@@ -202,8 +208,8 @@ module OV5640_SDRAM(
 		.iRed({VGA_Read_Data[15:11],3'd0}),
 		.iGreen({VGA_Read_Data[10:5],2'd0}),
 		.iBlue({VGA_Read_Data[4:0],3'd0}),
-		.oCurrent_X(),
-		.oCurrent_Y(),
+		.oCurrent_X(VGA_Cur_X),
+		.oCurrent_Y(VGA_Cur_Y),
 		.oRequest(VGA_Read),
 		//	VGA Side
 		.oVGA_R(VGA_RED),
@@ -219,4 +225,6 @@ module OV5640_SDRAM(
 		.iRST_N(reset_n & cmos_init_flag)	
 	);
 	
+assign VGA_X = VGA_Cur_X;
+	assign VGA_Y = VGA_Cur_Y;
 endmodule
