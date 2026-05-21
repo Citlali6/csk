@@ -246,6 +246,12 @@ set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to VGA_BLANK
 
 # Wrapper and new modules
 set_global_assignment -name VERILOG_FILE rtl/common/video_defs.vh
+set_global_assignment -name VERILOG_FILE rtl/lpr/roi_tracker.v
+set_global_assignment -name VERILOG_FILE rtl/lpr/projection_locator.v
+set_global_assignment -name VERILOG_FILE rtl/lpr/plate_pixel_classifier.v
+set_global_assignment -name VERILOG_FILE rtl/isp/line_buffer_3x3.v
+set_global_assignment -name VERILOG_FILE rtl/isp/sobel_edge.v
+set_global_assignment -name VERILOG_FILE rtl/isp/rgb565_to_gray.v
 set_global_assignment -name VERILOG_FILE rtl/video/debug_video_mux.v
 set_global_assignment -name VERILOG_FILE rtl/debug/debug_mode_ctrl.v
 set_global_assignment -name VERILOG_FILE rtl/top/ac620_csk.v
