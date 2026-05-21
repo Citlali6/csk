@@ -246,6 +246,10 @@ set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to VGA_BLANK
 
 # Wrapper and new modules
 set_global_assignment -name VERILOG_FILE rtl/common/video_defs.vh
+set_global_assignment -name VERILOG_FILE rtl/lpr/template_rom.v
+set_global_assignment -name VERILOG_FILE rtl/lpr/template_matcher.v
+set_global_assignment -name VERILOG_FILE rtl/lpr/result_stabilizer.v
+set_global_assignment -name VERILOG_FILE rtl/lpr/char_normalizer.v
 set_global_assignment -name VERILOG_FILE rtl/lpr/char_segmenter.v
 set_global_assignment -name VERILOG_FILE rtl/lpr/roi_binarizer.v
 set_global_assignment -name VERILOG_FILE rtl/lpr/roi_tracker.v
