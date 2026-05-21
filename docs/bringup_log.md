@@ -24,6 +24,9 @@
 
 ## M1 Project Wrapper
 
-- Date: PENDING
-- Compile result: PENDING
-- Board result: PENDING
+- Date: 2026-05-21
+- Compile result: PASS — Full Compilation successful, 0 errors, 191 warnings
+- SOF file: output_files/ac620_csk.sof
+- Timing: setup slack 13.215 ns, hold slack 0.153 ns (all clocks pass)
+- Board result: PENDING (requires physical board + OV5640 + VGA display)
+- Notes: Wrapper ac620_csk.v instantiates baseline OV5640_SDRAM with all ports pass-through. debug_mode_ctrl instantiated but not yet wired to display mux.
