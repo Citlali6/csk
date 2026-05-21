@@ -1,0 +1,23 @@
+# Environment Check
+
+- Quartus project: `F:\fpga\ac620_csk.qpf`
+- Quartus settings: `F:\fpga\ac620_csk.qsf`
+- Device in QSF: EP4CE10F17C8
+- Top-level entity in QSF: ac620_csk
+- FAMILY in QSF: Cyclone IV E
+- Quartus version: 18.1.0 Build 625 09/12/2018 SJ Lite Edition
+- Quartus command-line availability: quartus_sh.exe at `D:\intelFPGA_lite\18.1\quartus\bin64\` (NOT in PATH, full path works)
+- Simulation backend selected: ModelSim-Altera (`vsim` in PATH at `D:\intelFPGA_lite\18.1\modelsim_ase\win32aloem\vsim`)
+- Icarus Verilog: NOT AVAILABLE — all testbenches will use ModelSim-Altera with `vlib`/`vlog`/`vsim`
+- Python: 3.12.2 at `C:\Program Files\Python312\python.exe`, PIL OK, rarfile OK
+- RAR extraction method selected: Windows Shell COM automation (CopyHere) via 360zip — confirmed working (407 files extracted)
+- Git repository: INITIALIZED at `F:\fpga`
+- Baseline RAR archive: EXISTS at `E:\重庆大学学习\电子信息工程\大二下\高级数字系统\课程设计资料\10_套餐配套模块资料\摄像头\ACM5640-V5\Demos\ac620\AC620_OV5640V2_SDRAM_VGA800x600_30FPS.rar`
+- Baseline extracted to: `F:\fpga\vendor_baseline\AC620_OV5640V2_SDRAM_VGA800x600_30FPS\AC620_OV5640V2_SDRAM_VGA800x600_30FPS\prj\`
+- Notes:
+  - All three QSF values (FAMILY, DEVICE, TOP_LEVEL_ENTITY) match expected values from spec.
+  - ModelSim-Altera vsim is confirmed available for simulation; iverilog is not installed.
+  - 360zip (360压缩) is installed at `D:\Program Files (x86)\360\360zip\` — no CLI, but Shell COM automation works.
+  - Course materials root: `E:\重庆大学学习\电子信息工程\大二下\高级数字系统\课程设计资料`
+  - Design specs and plans: `E:\重庆大学学习\电子信息工程\大二下\高级数字系统\课程设计资料\docs\superpowers`
+  - Quartus 18.1 Lite supports Cyclone IV E, confirming toolchain compatibility.

@@ -1,0 +1,36 @@
+# Quartus generated
+db/
+incremental_db/
+output_files/
+simulation/
+*.qws
+*.bak
+*.rpt
+*.summary
+*.pin
+*.smsg
+*.done
+*.eqn
+*.sof
+*.pof
+*.jdi
+*.sld
+*.cdf
+*.qdf
+
+# Simulation
+work/
+*.wlf
+transcript
+vsim.wlf
+modelsim.ini
+*.vcd
+*.vvp
+
+# Python
+__pycache__/
+*.pyc
+
+# OS
+Thumbs.db
+.DS_Store
