@@ -22,7 +22,8 @@ module tb_char_normalizer;
     always #5 clk=~clk;
 
     integer i;
-    reg [2:0] seen;
+    reg [6:0] seen;
+    reg norm_valid_d1, ack_pending;
     initial begin
         clk=0;rst_n=0;pix_valid=0;binary=0;pix_x=0;pix_y=0;
         c0x0=120;c0x1=155; c1x0=166;c1x1=200; c2x0=231;c2x1=265;
@@ -53,24 +54,43 @@ module tb_char_normalizer;
         // Test 3: frame_end → should start readout (st=0→2→3)
         frame_end=1; #10; frame_end=0;
 
-        // Test 4: verify 7 norm_valid pulses with ack handshake
-        seen = 0;
-        repeat(10000) @(posedge clk) begin
-            if (norm_valid) begin
+        // Test 4: verify 7 single-cycle norm_valid pulses with ack handshake
+        seen = 0; norm_valid_d1 = 0; ack_pending = 0;
+        repeat(50000) @(posedge clk) begin
+            // Pulse detection: norm_valid must be exactly one cycle
+            if (norm_valid && norm_valid_d1) begin
+                $display("FAIL: norm_valid is not a one-cycle pulse");
+                $finish;
+            end
+
+            // Rising edge: new character ready
+            if (norm_valid && !norm_valid_d1) begin
+                if (seen[norm_char_idx]) begin
+                    $display("FAIL: duplicate norm_valid for char %0d", norm_char_idx);
+                    $finish;
+                end
                 $display("  norm_valid: char=%0d bits[0]=%b bits[511]=%b",
                     norm_char_idx, norm_bits[0], norm_bits[511]);
-                seen[ norm_char_idx ] = 1;
-                norm_ack <= 1; // ack after one cycle
+                seen[norm_char_idx] = 1;
+                ack_pending = 1;
+            end
+
+            // Drive ack: assert for one cycle after pulse detected
+            if (ack_pending && !norm_valid) begin
+                norm_ack <= 1;
+                ack_pending = 0;
             end else begin
                 norm_ack <= 0;
             end
-            if (&seen) begin
-                $display("  all 7 chars seen");
-                // Stop ack, wait for norm_valid to go low
-                if (!norm_valid) begin
-                    $display("PASS tb_char_normalizer");
-                    $finish;
-                end
+
+            norm_valid_d1 = norm_valid;
+
+            // Check for completion
+            if (seen == 7'b1111111 && !norm_valid && !ack_pending) begin
+                $display("  all 7 chars seen (0:%0d 1:%0d 2:%0d 3:%0d 4:%0d 5:%0d 6:%0d)",
+                    seen[0],seen[1],seen[2],seen[3],seen[4],seen[5],seen[6]);
+                $display("PASS tb_char_normalizer");
+                $finish;
             end
         end
         $display("FAIL: timeout waiting for all 7 chars (seen=%b)", seen);

@@ -10,10 +10,12 @@ module char_normalizer (
     input  wire chars_valid,    // level: boxes valid for this frame
     input  wire frame_start, frame_end,
     input  wire norm_ack,        // ocr_controller accepted last char, send next
-    output reg  norm_valid,      // pulse: one char ready
+    output reg  norm_valid,      // single-cycle pulse: one char ready
     output reg  [2:0]  norm_char_idx,
     output reg  [511:0] norm_bits
 );
+    // norm_valid protocol: asserted for exactly 1 cycle, then waits for norm_ack.
+    // norm_ack from ocr_controller triggers next char readout or return to idle.
     // 7 BRAMs, cleared at frame_start, sequential single-char output with ack
     (* ramstyle = "M9K" *) reg [0:0] ram_0 [0:511];
     (* ramstyle = "M9K" *) reg [0:0] ram_1 [0:511];
@@ -40,7 +42,7 @@ module char_normalizer (
     reg [4:0] row_line;
     reg [10:0] col_err_0,col_err_1,col_err_2,col_err_3,col_err_4,col_err_5,col_err_6;
     reg [10:0] row_err, prev_y;
-    reg [3:0] st; // 0=accum, 1=clear RAM, 2=readout idle, 3=readout active, 4=readout done
+    reg [3:0] st; // 0=accum, 1=clear RAM, 2=readout idle, 3=readout, 4=norm_valid pulse, 5=wait ack
     reg [2:0] rd_char;
     reg [8:0] rd_addr;
     reg        rd_done; // extra pipeline stage for last-bit safety
@@ -106,33 +108,46 @@ module char_normalizer (
                     if(frame_end)begin rd_char<=0; rd_addr<=0; st<=2; end
                 end
 
-                2: begin // Readout idle → start reading char 0 immediately
-                    rd_done<=0;
-                    st<=3; // start readout now (rd_char=0, rd_addr=0 from entry)
+                2: begin // Readout idle → start reading char 0
+                    if(frame_start)begin st<=1; rd_addr<=0; end
+                    else begin st<=3; end
                 end
 
                 3: begin // Readout active: output one char bit-by-bit
-                    case(rd_char)
-                        0: norm_bits[rd_addr]<=ram_0[rd_addr];
-                        1: norm_bits[rd_addr]<=ram_1[rd_addr];
-                        2: norm_bits[rd_addr]<=ram_2[rd_addr];
-                        3: norm_bits[rd_addr]<=ram_3[rd_addr];
-                        4: norm_bits[rd_addr]<=ram_4[rd_addr];
-                        5: norm_bits[rd_addr]<=ram_5[rd_addr];
-                        6: norm_bits[rd_addr]<=ram_6[rd_addr];
-                    endcase
-                    if(rd_addr==511)begin
-                        rd_done<=1; // extra pipeline stage: norm_bits[511] now valid
+                    if(frame_start)begin
+                        st<=1; rd_addr<=0;
                     end else begin
-                        rd_addr<=rd_addr+1;
+                        case(rd_char)
+                            0: norm_bits[rd_addr]<=ram_0[rd_addr];
+                            1: norm_bits[rd_addr]<=ram_1[rd_addr];
+                            2: norm_bits[rd_addr]<=ram_2[rd_addr];
+                            3: norm_bits[rd_addr]<=ram_3[rd_addr];
+                            4: norm_bits[rd_addr]<=ram_4[rd_addr];
+                            5: norm_bits[rd_addr]<=ram_5[rd_addr];
+                            6: norm_bits[rd_addr]<=ram_6[rd_addr];
+                        endcase
+                        if(rd_addr==511)begin
+                            rd_done<=1;
+                        end else begin
+                            rd_addr<=rd_addr+1;
+                        end
                     end
                 end
 
-                4: begin // Readout done: assert norm_valid, wait for ack
-                    rd_done<=0;
-                    norm_valid<=1'b1;
-                    norm_char_idx<=rd_char;
-                    if(norm_ack)begin
+                4: begin // Assert norm_valid for exactly 1 cycle
+                    if(frame_start)begin
+                        st<=1; rd_addr<=0;
+                    end else begin
+                        norm_valid<=1'b1;
+                        norm_char_idx<=rd_char;
+                        st<=5;
+                    end
+                end
+
+                5: begin // Wait for norm_ack from ocr_controller
+                    if(frame_start)begin
+                        st<=1; rd_addr<=0;
+                    end else if(norm_ack)begin
                         if(rd_char==6)begin st<=0; end
                         else begin rd_char<=rd_char+1; rd_addr<=0; st<=3; end
                     end
@@ -141,8 +156,8 @@ module char_normalizer (
                 default: st<=0;
             endcase
 
-            // Transition from readout active to done
-            if(st==3 && rd_done) st<=4;
+            // rd_done pipeline: transition to pulse state (frame_start has priority)
+            if(st==3 && rd_done && !frame_start) st<=4;
         end
     end
 endmodule
