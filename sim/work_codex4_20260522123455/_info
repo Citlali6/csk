@@ -1,0 +1,170 @@
+m255
+K4
+z2
+13
+!s112 1.1
+!i10d 8192
+!i10e 25
+!i10f 100
+cModel Technology
+Z0 dF:/fpga/sim
+vchar_normalizer
+Z1 !s110 1779426080
+!i10b 1
+!s100 ;LOJB1ED0XgU]57jC;lh_2
+IP?27?KY:eMBDaXPUFJWbo0
+Z2 VDg1SIo80bB@j0V0VzS_@n1
+R0
+w1779425435
+8../rtl/lpr/char_normalizer.v
+F../rtl/lpr/char_normalizer.v
+L0 1
+Z3 OV;L;10.5b;63
+r1
+!s85 0
+31
+Z4 !s108 1779426080.000000
+Z5 !s107 tb_char_normalizer.v|../rtl/lpr/char_normalizer.v|
+Z6 !s90 ../rtl/lpr/char_normalizer.v|tb_char_normalizer.v|
+!i113 1
+Z7 tCvgOpt 0
+vchar_segmenter
+Z8 !s110 1779426002
+!i10b 1
+!s100 g01REz<>;eklD6;g=bS=Q1
+I=DG0B]E?jYoi1<9<GTJ953
+R2
+R0
+w1779425940
+8../rtl/lpr/char_segmenter.v
+F../rtl/lpr/char_segmenter.v
+L0 1
+R3
+r1
+!s85 0
+31
+Z9 !s108 1779426002.000000
+Z10 !s107 tb_char_segmenter.v|../rtl/lpr/char_segmenter.v|
+Z11 !s90 ../rtl/lpr/char_segmenter.v|tb_char_segmenter.v|
+!i113 1
+R7
+vocr_controller
+Z12 !s110 1779426131
+!i10b 1
+!s100 2QQh5E^RGGGFg6=zUSD9N1
+IkoD_0Jc^c]i7B:m`<8M?n2
+R2
+R0
+w1779422314
+8../rtl/lpr/ocr_controller.v
+F../rtl/lpr/ocr_controller.v
+L0 1
+R3
+r1
+!s85 0
+31
+Z13 !s108 1779426131.000000
+Z14 !s107 tb_ocr_controller.v|../rtl/lpr/template_matcher.v|../rtl/lpr/template_rom.v|../rtl/lpr/ocr_controller.v|
+Z15 !s90 ../rtl/lpr/ocr_controller.v|../rtl/lpr/template_rom.v|../rtl/lpr/template_matcher.v|tb_ocr_controller.v|
+!i113 1
+R7
+vtb_char_normalizer
+R1
+!i10b 1
+!s100 O_BEn8RHBZHL<d6lX`ABz1
+IV:]H`>3<?TGS;QjBYedi20
+R2
+R0
+w1779426049
+8tb_char_normalizer.v
+Ftb_char_normalizer.v
+L0 2
+R3
+r1
+!s85 0
+31
+R4
+R5
+R6
+!i113 1
+R7
+vtb_char_segmenter
+R8
+!i10b 1
+!s100 0[:RkilOf0zC:RI[llCVf2
+ITC^X<Ee1hLbzdkh<W9SYK3
+R2
+R0
+w1779425986
+8tb_char_segmenter.v
+Ftb_char_segmenter.v
+L0 2
+R3
+r1
+!s85 0
+31
+R9
+R10
+R11
+!i113 1
+R7
+vtb_ocr_controller
+R12
+!i10b 1
+!s100 8G=f5cHeeEI;Y8kY_>c7f1
+I[kT>A;><NUS7XLGbHInfg3
+R2
+R0
+w1779426115
+8tb_ocr_controller.v
+Ftb_ocr_controller.v
+L0 2
+R3
+r1
+!s85 0
+31
+R13
+R14
+R15
+!i113 1
+R7
+vtemplate_matcher
+R12
+!i10b 1
+!s100 _kTPzVMg3e7Od<cL2=KDI3
+IGgnJ0OfDlDdG6d6T2>SbR1
+R2
+R0
+w1779380620
+8../rtl/lpr/template_matcher.v
+F../rtl/lpr/template_matcher.v
+L0 1
+R3
+r1
+!s85 0
+31
+R13
+R14
+R15
+!i113 1
+R7
+vtemplate_rom
+R12
+!i10b 1
+!s100 F[MRLIJWDnG=XDTKf``]B2
+IiV:PJB39SZ;H3U_Gin5DK2
+R2
+R0
+w1779375397
+8../rtl/lpr/template_rom.v
+F../rtl/lpr/template_rom.v
+L0 1
+R3
+r1
+!s85 0
+31
+R13
+R14
+R15
+!i113 1
+R7

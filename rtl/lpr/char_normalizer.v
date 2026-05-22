@@ -86,10 +86,13 @@ module char_normalizer (
                         if(in_c5&&col_5<16&&row_line<32)ram_5[row_line*16+col_5]<=1'b1;
                         if(in_c6&&col_6<16&&row_line<32)ram_6[row_line*16+col_6]<=1'b1;
                     end
+                    // frame_start during accum: clear RAMs for next frame
+                    // frame_end during accum: start readout
                     if(frame_start)begin st<=1; rd_addr<=0; end
+                    else if(frame_end)begin rd_char<=0; rd_addr<=0; st<=2; end
                 end
 
-                1: begin // Clear RAMs
+                1: begin // Clear RAMs (512 cycles, during inter-frame blanking)
                     ram_0[rd_addr]<=1'b0;ram_1[rd_addr]<=1'b0;ram_2[rd_addr]<=1'b0;
                     ram_3[rd_addr]<=1'b0;ram_4[rd_addr]<=1'b0;ram_5[rd_addr]<=1'b0;
                     ram_6[rd_addr]<=1'b0;
@@ -99,11 +102,13 @@ module char_normalizer (
                         col_err_0<=0;col_err_1<=0;col_err_2<=0;col_err_3<=0;
                         col_err_4<=0;col_err_5<=0;col_err_6<=0;
                     end else rd_addr<=rd_addr+1;
+                    // If frame_end arrives during clear, go directly to readout
+                    if(frame_end)begin rd_char<=0; rd_addr<=0; st<=2; end
                 end
 
-                2: begin // Readout idle: wait for frame_end or norm_ack
+                2: begin // Readout idle → start reading char 0 immediately
                     rd_done<=0;
-                    if(frame_end)begin rd_char<=0; rd_addr<=0; st<=3; end
+                    st<=3; // start readout now (rd_char=0, rd_addr=0 from entry)
                 end
 
                 3: begin // Readout active: output one char bit-by-bit
