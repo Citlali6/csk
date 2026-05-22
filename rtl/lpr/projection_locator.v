@@ -6,6 +6,7 @@ module projection_locator #(
     input  wire [COORD_W-1:0] pix_x, pix_y,
     input  wire frame_start, frame_end,
     output reg  plate_valid,
+    output reg  plate_update,  // single-cycle pulse at EVAL→CLEAR transition
     output reg  [COORD_W-1:0] plate_x0,plate_y0,plate_x1,plate_y1,
     output reg  [15:0] plate_score
 );
@@ -34,7 +35,7 @@ module projection_locator #(
 
     always @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
-            st<=S_IDLE; plate_valid<=0;
+            st<=S_IDLE; plate_valid<=0; plate_update<=0;
             plate_x0<=0;plate_y0<=0;plate_x1<=0;plate_y1<=0;plate_score<=0;
             lc<=0;ri<=0;rs<=0;re<=0;ra<=0;bs<=0;be<=0;ba<=0;py_d1<=0;
             scan_idx<=0; cs<=0;ce<=0;ca<=0;bcs<=0;bce<=0;bca<=0;ci<=0;
@@ -42,6 +43,7 @@ module projection_locator #(
         end else begin
             case (st)
                 S_IDLE: begin
+                    plate_update<=0;
                     if (frame_start) begin
                         plate_valid<=0;
                         lc<=0;ri<=0;rs<=0;re<=0;ra<=0;bs<=0;be<=0;ba<=0;py_d1<=0;
@@ -98,6 +100,7 @@ module projection_locator #(
                     plate_x0<={bcs,1'b0}; plate_x1<={bce,1'b1};
                     plate_score<={6'd0,ba}+bca;
                     plate_valid<= (bce>=bcs && be>=bs && ((bce-bcs+1)*2>=120) && (be-bs+1>=30));
+                    plate_update <= 1'b1;
                     clr_idx<=0; st<=S_CLEAR;
                 end
 

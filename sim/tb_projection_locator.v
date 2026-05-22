@@ -5,14 +5,14 @@ module tb_projection_locator;
     reg pix_valid, candidate;
     reg [10:0] pix_x, pix_y;
     reg frame_start, frame_end;
-    wire plate_valid;
+    wire plate_valid, plate_update;
     wire [10:0] plate_x0, plate_y0, plate_x1, plate_y1;
     wire [15:0] plate_score;
 
     projection_locator #(.IMG_W(800),.IMG_H(600),.COORD_W(11),.ROW_THRESHOLD(10),.COL_THRESHOLD(5))
     dut (.clk(clk),.rst_n(rst_n),.pix_valid(pix_valid),.candidate(candidate),
         .pix_x(pix_x),.pix_y(pix_y),.frame_start(frame_start),.frame_end(frame_end),
-        .plate_valid(plate_valid),.plate_x0(plate_x0),.plate_y0(plate_y0),
+        .plate_valid(plate_valid),.plate_update(plate_update),.plate_x0(plate_x0),.plate_y0(plate_y0),
         .plate_x1(plate_x1),.plate_y1(plate_y1),.plate_score(plate_score));
 
     always #5 clk = ~clk;
